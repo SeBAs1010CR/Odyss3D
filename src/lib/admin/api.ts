@@ -797,20 +797,34 @@ const round2 = (n: number) => Math.round(n * 100) / 100;
 
 /* ============ APARTADOS / PAGOS ============ */
 
-export async function fetchPaymentsBreakdown(
-  range: "week" | "month" | "3months" | "year"
-): Promise<PaymentsData> {
-  const start = startOfRange(range);
-  const startStr = start.toISOString().slice(0, 10);
+/** Periodo de pagos: un rango rápido o un mes concreto ("m:YYYY-MM"). */
+export type PaymentPeriod = "week" | "month" | "3months" | "year" | `m:${string}`;
+
+function paymentPeriodBounds(p: PaymentPeriod): { start: Date; end: Date | null } {
+  if (p.startsWith("m:")) {
+    const [y, m] = p.slice(2).split("-").map(Number);
+    return { start: new Date(y, m - 1, 1), end: new Date(y, m, 1) };
+  }
+  return { start: startOfRange(p), end: null };
+}
+
+const isoDay = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
+export async function fetchPaymentsBreakdown(range: PaymentPeriod): Promise<PaymentsData> {
+  const { start, end } = paymentPeriodBounds(range);
+  const startStr = isoDay(start);
+
+  let ordersQuery = createClient()
+    .from("orders")
+    .select(
+      "id,number,order_date,status,total,estimated_profit,machine_fund," +
+        "customer:customers(name),items:order_items(product_id,quantity,production_cost)"
+    )
+    .gte("order_date", startStr);
+  if (end) ordersQuery = ordersQuery.lt("order_date", isoDay(end));
 
   const [ordersRes, productsRes, shared] = await Promise.all([
-    createClient()
-      .from("orders")
-      .select(
-        "id,number,order_date,status,total,estimated_profit,machine_fund," +
-          "customer:customers(name),items:order_items(product_id,quantity,production_cost)"
-      )
-      .gte("order_date", startStr),
+    ordersQuery,
     createClient().from("products").select("id,grams,print_minutes"),
     fetchCalculatorConfig(),
   ]);

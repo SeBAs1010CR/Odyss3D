@@ -9,23 +9,32 @@ import {
   Sparkles,
   Wrench,
 } from "lucide-react";
-import { fetchPaymentsBreakdown } from "@/lib/admin/api";
+import { fetchPaymentsBreakdown, type PaymentPeriod } from "@/lib/admin/api";
 import { STAT_RANGES } from "@/lib/admin/constants";
 import { formatMoney, formatDateShort, padNumber, toNum } from "@/lib/admin/format";
 import type { PaymentsData } from "@/lib/admin/types";
 import { StatusBadge } from "@/components/admin/StatusBadge";
 import { StatCard } from "@/components/admin/StatCard";
-import { Card, EmptyState, LoadingBlock } from "@/components/admin/ui";
-import { cn } from "@/lib/admin/utils";
+import { Card, EmptyState, LoadingBlock, SelectBox } from "@/components/admin/ui";
 
-type RangeId = "week" | "month" | "3months" | "year";
+/** Últimos meses seleccionables, del más reciente al más antiguo. */
+const MONTH_OPTIONS = (() => {
+  const now = new Date();
+  const fmt = new Intl.DateTimeFormat("es-CR", { month: "long", year: "numeric" });
+  return Array.from({ length: 18 }, (_, i) => {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    const value = `m:${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}` as PaymentPeriod;
+    const label = fmt.format(d);
+    return { value, label: label.charAt(0).toUpperCase() + label.slice(1) };
+  });
+})();
 
 export default function PaymentsPage() {
-  const [range, setRange] = useState<RangeId>("month");
+  const [range, setRange] = useState<PaymentPeriod>("month");
   const [data, setData] = useState<PaymentsData | null>(null);
   const [error, setError] = useState("");
 
-  const load = useCallback(async (r: RangeId) => {
+  const load = useCallback(async (r: PaymentPeriod) => {
     setData(null);
     try {
       setData(await fetchPaymentsBreakdown(r));
@@ -46,17 +55,18 @@ export default function PaymentsPage() {
           <p className="admin-page-sub">Cuánto apartar de cada venta: filamento, luz, nuevas máquinas, mantenimiento y ganancia</p>
         </div>
         <div className="admin-page-actions">
-          <div className="filter-tabs">
-            {STAT_RANGES.map((r) => (
-              <button
-                key={r.id}
-                className={cn("filter-tab", range === r.id && "active")}
-                onClick={() => setRange(r.id)}
-              >
-                {r.label}
-              </button>
-            ))}
-          </div>
+          <SelectBox value={range} onChange={(e) => setRange(e.target.value as PaymentPeriod)}>
+            <optgroup label="Rangos">
+              {STAT_RANGES.map((r) => (
+                <option key={r.id} value={r.id}>{r.label}</option>
+              ))}
+            </optgroup>
+            <optgroup label="Meses">
+              {MONTH_OPTIONS.map((m) => (
+                <option key={m.value} value={m.value}>{m.label}</option>
+              ))}
+            </optgroup>
+          </SelectBox>
         </div>
       </div>
 
