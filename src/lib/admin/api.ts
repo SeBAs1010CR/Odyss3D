@@ -1028,7 +1028,8 @@ export async function fetchStatistics(range: PaymentPeriod): Promise<StatisticsD
     }, {})
   ).map(([status, count]) => ({ status: status as OrderStatus, count }));
 
-  const chart = buildChart(active, range.startsWith("m:") ? "month" : range, start);
+  const chartMode = range.startsWith("m:") ? "month" : (range as "week" | "month" | "3months" | "year");
+  const chart = buildChart(active, chartMode, start);
 
   return {
     sales,
