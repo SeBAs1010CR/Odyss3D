@@ -164,6 +164,8 @@ export default function FacturaPage() {
         <p className="visit">VISITA NUESTRO SITIO WEB</p>
 
 
+        <p className="tagline">IMPRESIÓN 3D | DISEÑO | IDEAS A TU MEDIDA</p>
+
         <p className="legal">No constituye factura ni comprobante electrónico tributario</p>
       </div>
 
