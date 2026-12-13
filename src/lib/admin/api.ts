@@ -805,7 +805,7 @@ function paymentPeriodBounds(p: PaymentPeriod): { start: Date; end: Date | null 
     const [y, m] = p.slice(2).split("-").map(Number);
     return { start: new Date(y, m - 1, 1), end: new Date(y, m, 1) };
   }
-  return { start: startOfRange(p), end: null };
+  return { start: startOfRange(p as "week" | "month" | "3months" | "year"), end: null };
 }
 
 const isoDay = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
