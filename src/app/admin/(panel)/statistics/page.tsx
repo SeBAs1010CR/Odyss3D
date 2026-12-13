@@ -11,12 +11,13 @@ import {
   UserPlus,
 } from "lucide-react";
 import { fetchStatistics, type PaymentPeriod } from "@/lib/admin/api";
-import { MONTH_PERIOD_OPTIONS, STAT_RANGES, STATUSES } from "@/lib/admin/constants";
+import { STAT_RANGES, STATUSES } from "@/lib/admin/constants";
 import { formatMoney } from "@/lib/admin/format";
 import type { StatisticsData } from "@/lib/admin/types";
 import { StatusBadge } from "@/components/admin/StatusBadge";
+import { MonthPicker } from "@/components/admin/MonthPicker";
 import { StatCard } from "@/components/admin/StatCard";
-import { Card, EmptyState, LoadingBlock, SelectBox } from "@/components/admin/ui";
+import { Card, EmptyState, LoadingBlock } from "@/components/admin/ui";
 import { cn } from "@/lib/admin/utils";
 
 export default function StatisticsPage() {
@@ -47,18 +48,20 @@ export default function StatisticsPage() {
           <p className="admin-page-sub">Ventas, ganancias y actividad del negocio</p>
         </div>
         <div className="admin-page-actions">
-          <SelectBox value={range} onChange={(e) => setRange(e.target.value as PaymentPeriod)}>
-            <optgroup label="Rangos">
+          <div style={{ display: "flex", flexDirection: "column", gap: 10, alignItems: "flex-end" }}>
+            <div className="filter-tabs">
               {STAT_RANGES.map((r) => (
-                <option key={r.id} value={r.id}>{r.label}</option>
+                <button
+                  key={r.id}
+                  className={cn("filter-tab", range === r.id && "active")}
+                  onClick={() => setRange(r.id)}
+                >
+                  {r.label}
+                </button>
               ))}
-            </optgroup>
-            <optgroup label="Meses">
-              {MONTH_PERIOD_OPTIONS.map((m) => (
-                <option key={m.value} value={m.value}>{m.label}</option>
-              ))}
-            </optgroup>
-          </SelectBox>
+            </div>
+            <MonthPicker value={range} onChange={(v) => setRange(v as PaymentPeriod)} />
+          </div>
         </div>
       </div>
 

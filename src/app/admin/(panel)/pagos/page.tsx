@@ -10,12 +10,14 @@ import {
   Wrench,
 } from "lucide-react";
 import { fetchPaymentsBreakdown, type PaymentPeriod } from "@/lib/admin/api";
-import { MONTH_PERIOD_OPTIONS, STAT_RANGES } from "@/lib/admin/constants";
+import { STAT_RANGES } from "@/lib/admin/constants";
 import { formatMoney, formatDateShort, padNumber, toNum } from "@/lib/admin/format";
 import type { PaymentsData } from "@/lib/admin/types";
 import { StatusBadge } from "@/components/admin/StatusBadge";
+import { MonthPicker } from "@/components/admin/MonthPicker";
 import { StatCard } from "@/components/admin/StatCard";
-import { Card, EmptyState, LoadingBlock, SelectBox } from "@/components/admin/ui";
+import { Card, EmptyState, LoadingBlock } from "@/components/admin/ui";
+import { cn } from "@/lib/admin/utils";
 
 export default function PaymentsPage() {
   const [range, setRange] = useState<PaymentPeriod>("month");
@@ -43,18 +45,20 @@ export default function PaymentsPage() {
           <p className="admin-page-sub">Cuánto apartar de cada venta: filamento, luz, nuevas máquinas, mantenimiento y ganancia</p>
         </div>
         <div className="admin-page-actions">
-          <SelectBox value={range} onChange={(e) => setRange(e.target.value as PaymentPeriod)}>
-            <optgroup label="Rangos">
+          <div style={{ display: "flex", flexDirection: "column", gap: 10, alignItems: "flex-end" }}>
+            <div className="filter-tabs">
               {STAT_RANGES.map((r) => (
-                <option key={r.id} value={r.id}>{r.label}</option>
+                <button
+                  key={r.id}
+                  className={cn("filter-tab", range === r.id && "active")}
+                  onClick={() => setRange(r.id)}
+                >
+                  {r.label}
+                </button>
               ))}
-            </optgroup>
-            <optgroup label="Meses">
-              {MONTH_PERIOD_OPTIONS.map((m) => (
-                <option key={m.value} value={m.value}>{m.label}</option>
-              ))}
-            </optgroup>
-          </SelectBox>
+            </div>
+            <MonthPicker value={range} onChange={(v) => setRange(v as PaymentPeriod)} />
+          </div>
         </div>
       </div>
 

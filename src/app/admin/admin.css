@@ -2066,3 +2066,60 @@
     font-size: 13.5px;
   }
 }
+
+/* Calendario de meses (Pagos y Estadísticas) */
+.month-picker {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--a-border);
+  border-radius: 10px;
+  background: var(--a-surface, transparent);
+}
+.month-picker-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--a-text);
+}
+.month-picker-nav {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  border: 1px solid var(--a-border);
+  background: transparent;
+  color: var(--a-text);
+  cursor: pointer;
+}
+.month-picker-nav:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.month-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+}
+.month-picker-btn {
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--a-border);
+  background: transparent;
+  color: var(--a-text);
+  font-size: 13px;
+  cursor: pointer;
+}
+.month-picker-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.month-picker-btn.active {
+  background: var(--color-blue);
+  border-color: var(--color-blue);
+  color: #fff;
+}

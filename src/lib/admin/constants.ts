@@ -90,17 +90,3 @@ export const STAT_RANGES: { id: "week" | "month" | "3months" | "year"; label: st
   { id: "3months", label: "Últimos 3 meses" },
   { id: "year", label: "Este año" },
 ];
-
-/** Últimos 18 meses para elegir uno específico ("m:YYYY-MM"), del más reciente al más antiguo. */
-export const MONTH_PERIOD_OPTIONS: { value: string; label: string }[] = (() => {
-  const now = new Date();
-  const fmt = new Intl.DateTimeFormat("es-CR", { month: "long", year: "numeric" });
-  return Array.from({ length: 18 }, (_, i) => {
-    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
-    const label = fmt.format(d);
-    return {
-      value: `m:${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`,
-      label: label.charAt(0).toUpperCase() + label.slice(1),
-    };
-  });
-})();
