@@ -106,8 +106,6 @@ export default function FacturaPage() {
 
         <div className="biz">
           <p>San José, Vázquez de Coronado</p>
-          <p>Sebastián Azofeifa Villalobos</p>
-          <p>Céd: 1-19210043</p>
           <p>odyss3d@hotmail.com</p>
           <p>+506 6395-9409</p>
         </div>
@@ -119,6 +117,9 @@ export default function FacturaPage() {
           <p>Fecha: {fechaTexto}</p>
           <p>Moneda: Colones</p>
           <p>Pedido: {padNumber(toNum(order.number))}</p>
+          {order.customer?.name && <p>Cliente: {order.customer.name}</p>}
+          {order.transport_type && <p>Envío: {order.transport_type}</p>}
+          {order.delivery_address && <p>Ubicación: {order.delivery_address}</p>}
         </div>
 
         <table>
@@ -162,8 +163,6 @@ export default function FacturaPage() {
         {qr && <img className="qr" src={qr} alt="QR odyss3d.com" />}
         <p className="visit">VISITA NUESTRO SITIO WEB</p>
 
-        <img className="mark" src="/images/branding/logo-mark.png" alt="" />
-        <p className="tagline">IMPRESIÓN 3D | DISEÑO | IDEAS A TU MEDIDA</p>
 
         <p className="legal">No constituye factura ni comprobante electrónico tributario</p>
       </div>
