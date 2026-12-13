@@ -10,24 +10,12 @@ import {
   Wrench,
 } from "lucide-react";
 import { fetchPaymentsBreakdown, type PaymentPeriod } from "@/lib/admin/api";
-import { STAT_RANGES } from "@/lib/admin/constants";
+import { MONTH_PERIOD_OPTIONS, STAT_RANGES } from "@/lib/admin/constants";
 import { formatMoney, formatDateShort, padNumber, toNum } from "@/lib/admin/format";
 import type { PaymentsData } from "@/lib/admin/types";
 import { StatusBadge } from "@/components/admin/StatusBadge";
 import { StatCard } from "@/components/admin/StatCard";
 import { Card, EmptyState, LoadingBlock, SelectBox } from "@/components/admin/ui";
-
-/** Últimos meses seleccionables, del más reciente al más antiguo. */
-const MONTH_OPTIONS = (() => {
-  const now = new Date();
-  const fmt = new Intl.DateTimeFormat("es-CR", { month: "long", year: "numeric" });
-  return Array.from({ length: 18 }, (_, i) => {
-    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
-    const value = `m:${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}` as PaymentPeriod;
-    const label = fmt.format(d);
-    return { value, label: label.charAt(0).toUpperCase() + label.slice(1) };
-  });
-})();
 
 export default function PaymentsPage() {
   const [range, setRange] = useState<PaymentPeriod>("month");
@@ -62,7 +50,7 @@ export default function PaymentsPage() {
               ))}
             </optgroup>
             <optgroup label="Meses">
-              {MONTH_OPTIONS.map((m) => (
+              {MONTH_PERIOD_OPTIONS.map((m) => (
                 <option key={m.value} value={m.value}>{m.label}</option>
               ))}
             </optgroup>

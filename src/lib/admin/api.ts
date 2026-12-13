@@ -974,22 +974,21 @@ export async function fetchDashboardData(): Promise<DashboardData> {
 const MONTH_NAMES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
 const DAY_NAMES = ["lun", "mar", "mié", "jue", "vie", "sáb", "dom"];
 
-export async function fetchStatistics(
-  range: "week" | "month" | "3months" | "year"
-): Promise<StatisticsData> {
-  const start = startOfRange(range);
-  const startStr = start.toISOString().slice(0, 10);
+export async function fetchStatistics(range: PaymentPeriod): Promise<StatisticsData> {
+  const { start, end } = paymentPeriodBounds(range);
+  const startStr = isoDay(start);
 
-  const { data: orders, error: orderError } = await createClient()
+  let ordersQuery = createClient()
     .from("orders")
     .select("*, items:order_items(quantity)")
     .gte("order_date", startStr);
+  if (end) ordersQuery = ordersQuery.lt("order_date", isoDay(end));
+  const { data: orders, error: orderError } = await ordersQuery;
   if (orderError) throw new Error("No se pudieron cargar las estadísticas.");
 
-  const { data: customers } = await createClient()
-    .from("customers")
-    .select("created_at")
-    .gte("created_at", start.toISOString());
+  let customersQuery = createClient().from("customers").select("created_at").gte("created_at", start.toISOString());
+  if (end) customersQuery = customersQuery.lt("created_at", end.toISOString());
+  const { data: customers } = await customersQuery;
 
   const orderList = (orders ?? []).map((r: Record<string, unknown>) => {
     const o = mapOrder(r);
@@ -1029,7 +1028,7 @@ export async function fetchStatistics(
     }, {})
   ).map(([status, count]) => ({ status: status as OrderStatus, count }));
 
-  const chart = buildChart(active, range, start);
+  const chart = buildChart(active, range.startsWith("m:") ? "month" : range, start);
 
   return {
     sales,

@@ -10,23 +10,21 @@ import {
   TrendingUp,
   UserPlus,
 } from "lucide-react";
-import { fetchStatistics } from "@/lib/admin/api";
-import { STAT_RANGES, STATUSES } from "@/lib/admin/constants";
+import { fetchStatistics, type PaymentPeriod } from "@/lib/admin/api";
+import { MONTH_PERIOD_OPTIONS, STAT_RANGES, STATUSES } from "@/lib/admin/constants";
 import { formatMoney } from "@/lib/admin/format";
 import type { StatisticsData } from "@/lib/admin/types";
 import { StatusBadge } from "@/components/admin/StatusBadge";
 import { StatCard } from "@/components/admin/StatCard";
-import { Card, EmptyState, LoadingBlock } from "@/components/admin/ui";
+import { Card, EmptyState, LoadingBlock, SelectBox } from "@/components/admin/ui";
 import { cn } from "@/lib/admin/utils";
 
-type RangeId = "week" | "month" | "3months" | "year";
-
 export default function StatisticsPage() {
-  const [range, setRange] = useState<RangeId>("month");
+  const [range, setRange] = useState<PaymentPeriod>("month");
   const [data, setData] = useState<StatisticsData | null>(null);
   const [error, setError] = useState("");
 
-  const load = useCallback(async (r: RangeId) => {
+  const load = useCallback(async (r: PaymentPeriod) => {
     setData(null);
     try {
       setData(await fetchStatistics(r));
@@ -49,17 +47,18 @@ export default function StatisticsPage() {
           <p className="admin-page-sub">Ventas, ganancias y actividad del negocio</p>
         </div>
         <div className="admin-page-actions">
-          <div className="filter-tabs">
-            {STAT_RANGES.map((r) => (
-              <button
-                key={r.id}
-                className={cn("filter-tab", range === r.id && "active")}
-                onClick={() => setRange(r.id)}
-              >
-                {r.label}
-              </button>
-            ))}
-          </div>
+          <SelectBox value={range} onChange={(e) => setRange(e.target.value as PaymentPeriod)}>
+            <optgroup label="Rangos">
+              {STAT_RANGES.map((r) => (
+                <option key={r.id} value={r.id}>{r.label}</option>
+              ))}
+            </optgroup>
+            <optgroup label="Meses">
+              {MONTH_PERIOD_OPTIONS.map((m) => (
+                <option key={m.value} value={m.value}>{m.label}</option>
+              ))}
+            </optgroup>
+          </SelectBox>
         </div>
       </div>
 
