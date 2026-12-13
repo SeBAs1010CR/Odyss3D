@@ -20,6 +20,7 @@ import type { Accessory, Customer, FilamentColor, OrderStatus, Product, Settings
 import { createId } from "@/lib/admin/utils";
 import { AccessoryPicker } from "@/components/admin/AccessoryPicker";
 import { ColorPicker } from "@/components/admin/ColorPicker";
+import { SearchableSelect } from "@/components/admin/SearchableSelect";
 import { Btn, Card, ConfirmDialog, Field, Input, InputMoney, LoadingBlock, Modal, SelectBox, TextArea } from "@/components/admin/ui";
 
 type RowItem = {
@@ -288,12 +289,13 @@ export default function NewOrderPage() {
           <div className="field-grid">
             <Field label="Cliente" required>
               <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
-                <SelectBox value={customerId} onChange={(e) => setCustomerId(e.target.value)} required>
-                  <option value="">Seleccionar cliente…</option>
-                  {customers.map((c) => (
-                    <option key={c.id} value={c.id}>{c.name}</option>
-                  ))}
-                </SelectBox>
+                <SearchableSelect
+                  options={customers.map((c) => ({ value: c.id, label: c.name, hint: c.whatsapp ?? undefined }))}
+                  value={customerId}
+                  onChange={setCustomerId}
+                  placeholder="Buscar cliente…"
+                  emptyLabel="No hay clientes con ese nombre"
+                />
                 <Btn type="button" variant="ghost" size="sm" onClick={() => setCustomerModal(true)}>
                   <Plus /> Nuevo cliente
                 </Btn>
@@ -325,12 +327,17 @@ export default function NewOrderPage() {
               return (
                 <div className="line-item-card" key={item.key}>
                   <div className="line-item">
-                    <SelectBox value={item.product_id ?? ""} onChange={(e) => onSelectProduct(item.key, e.target.value)}>
-                      <option value="">Producto de catálogo…</option>
-                      {products.map((p) => (
-                        <option key={p.id} value={p.id}>{p.name}</option>
-                      ))}
-                    </SelectBox>
+                    <SearchableSelect
+                      options={products.map((p) => ({
+                        value: p.id,
+                        label: p.name,
+                        hint: p.sale_price != null ? `₡${formatMoney(p.sale_price)}` : undefined,
+                      }))}
+                      value={item.product_id ?? ""}
+                      onChange={(v) => onSelectProduct(item.key, v)}
+                      placeholder="Buscar producto…"
+                      emptyLabel="No hay productos con ese nombre"
+                    />
                     <Input
                       placeholder="Nombre"
                       value={item.name}

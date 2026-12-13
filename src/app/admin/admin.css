@@ -2123,3 +2123,79 @@
   border-color: var(--color-blue);
   color: #fff;
 }
+
+/* Selector con búsqueda (clientes y productos en pedidos) */
+.searchable {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+.searchable-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.searchable-icon {
+  position: absolute;
+  left: 10px;
+  color: var(--a-muted);
+  pointer-events: none;
+}
+.searchable-input {
+  padding-left: 32px;
+  padding-right: 32px;
+  width: 100%;
+}
+.searchable-clear {
+  position: absolute;
+  right: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: none;
+  background: transparent;
+  color: var(--a-muted);
+  cursor: pointer;
+}
+.searchable-list {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  max-height: 280px;
+  overflow-y: auto;
+  background: var(--a-panel-2);
+  border: 1px solid var(--a-border-strong);
+  border-radius: 8px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+}
+.searchable-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 9px 12px;
+  border: none;
+  background: transparent;
+  color: var(--a-text);
+  text-align: left;
+  font-size: 13.5px;
+  cursor: pointer;
+}
+.searchable-item:hover,
+.searchable-item.active {
+  background: rgba(0, 102, 255, 0.14);
+}
+.searchable-item small {
+  color: var(--a-muted);
+  white-space: nowrap;
+}
+.searchable-empty {
+  padding: 12px;
+  color: var(--a-muted);
+  font-size: 13px;
+}
